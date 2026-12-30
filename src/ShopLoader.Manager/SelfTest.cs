@@ -45,6 +45,37 @@ namespace ShopLoader.Manager
             }
         }
 
+        /// <summary>Prüft eine catalog.json samt der GitHub-Releases dahinter. Das Ergebnis steht in catalog-check.txt daneben.</summary>
+        public static int CheckCatalog(string path)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            int bad = 0;
+            void Bad(string s) { bad++; lines.Add("FEHLER  " + s); }
+            try
+            {
+                var c = Catalog.Parse(File.ReadAllText(path));
+                foreach (string p in c.Problems) Bad(p);
+                foreach (var e in c.Mods.Where(m => m.IsGitHub))
+                {
+                    try
+                    {
+                        var rel = GitHubReleases.GetLatest(e.GitHub, default).GetAwaiter().GetResult();
+                        var asset = rel == null ? null : GitHubReleases.Pick(rel, e.Asset);
+                        if (rel == null) Bad($"{e.Id}: {e.GitHub} hat keinen Release");
+                        else if (asset == null) Bad($"{e.Id}: keine eindeutige Datei in {rel.Tag}: {string.Join(", ", rel.Assets.Select(a => a.Name))}");
+                        else lines.Add($"ok      {e.Id}: {rel.Tag} {asset.Name}");
+                    }
+                    catch (Exception ex) { Bad($"{e.Id}: {ex.Message}"); }
+                }
+                lines.Add($"{c.Mods.Count} Einträge, {bad} Fehler");
+            }
+            catch (Exception ex) { Bad(ex.Message); }
+            string text = string.Join(Environment.NewLine, lines);
+            Console.WriteLine(text);
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "catalog-check.txt"), text);
+            return bad == 0 ? 0 : 1;
+        }
+
         private sealed class NexusFileListProbe
         {
             public NexusFile[] files { get; set; }

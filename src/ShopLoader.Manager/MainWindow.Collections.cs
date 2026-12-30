@@ -12,7 +12,7 @@ namespace ShopLoader.Manager
     /// <summary>Nexus-Kollektionen: Liste laden, dann die Mods nacheinander installieren.</summary>
     public partial class MainWindow
     {
-        private const int CollectionTab = 1;
+        private const int CollectionTab = 2;
         /// <summary>Wie viele Mods gleichzeitig auf einen Download über die Nexus-Seite warten dürfen.</summary>
         private int ParallelDownloads => Math.Clamp(_settings.ParallelDownloads, 1, 6);
         private int WaitingCount => _vm.Collection?.Items.Count(i => i.State == CollectionItemState.WaitingForWebsite) ?? 0;

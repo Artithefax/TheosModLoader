@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "updated": "2026-12-30",
+  "mods": [
+    {
+      "id": "stutterbegone",
+      "name": "StutterBegone",
+      "author": "dr-eldon",
+      "summary": "Behebt das Ruckeln, wenn die Maus über Regale und andere Gegenstände fährt.",
+      "github": "dr-eldon/StutterBegone"
+    },
+    {
+      "id": "grid-snap",
+      "name": "Grid Snap",
+      "author": "robertrussell-dev",
+      "summary": "Möbel rasten beim Umstellen an einem Raster, an Wänden und aneinander ein. G schaltet das Raster um.",
+      "github": "robertrussell-dev/tcg-grid-snap"
+    },
+    {
+      "id": "tcg-task-manager",
+      "name": "TCG Task Manager",
+      "author": "KasimAhmic",
+      "summary": "Aufgaben aller Mitarbeiter in einem Fenster festlegen, auch für mehrere gleichzeitig.",
+      "github": "KasimAhmic/tcg-task-manager"
+    },
+    {
+      "id": "autodecimal",
+      "name": "AutoDecimal",
+      "author": "Teaspoon-Dev",
+      "summary": "Setzt das Komma beim Kassieren mit Karte und beim Festlegen von Preisen von selbst.",
+      "github": "Teaspoon-Dev/TCG_AutoDecimal"
+    },
+    {
+      "id": "kitsune-shopkeeper",
+      "name": "Kitsune Shopkeeper",
+      "author": "Kitsune-Den",
+      "summary": "Setzt Preise automatisch nach dem Marktwert des Tages, mit einstellbarem Aufschlag, dazu weitere Komfortfunktionen.",
+      "github": "Kitsune-Den/KitsuneShopkeeper"
+    },
+    {
+      "id": "cardshopcoop",
+      "name": "CardShopCoop",
+      "author": "DeliriumPulse",
+      "summary": "Koop für einen gemeinsamen Laden über Steam oder LAN. Alle Spieler brauchen dieselbe Version und dieselben Mods.",
+      "github": "DeliriumPulse/CardShopCoop"
+    },
+    {
+      "id": "shopbot",
+      "name": "ShopBot",
+      "author": "AndrejProgrammer",
+      "summary": "Automatisiert Kasse, Regale, Preise und Pack-Öffner. Oberfläche auf Deutsch und Englisch, abgestimmt auf Real TCG Overhaul.",
+      "github": "AndrejProgrammer/TCG-ShopBot"
+    },
+    {
+      "id": "no-electric-bills",
+      "name": "No Electric Bills",
+      "author": "gr3ger",
+      "summary": "Stromrechnungen müssen nicht mehr bezahlt werden.",
+      "github": "gr3ger/TCGShopNoElectricBill"
+    },
+    {
+      "id": "texturereplacer",
+      "name": "TextureReplacer",
+      "author": "Shaklin",
+      "summary": "Ersetzt Texturen, Modelle und Daten. Viele Textur-Pakete bauen darauf auf.",
+      "nexus": 69
+    },
+    {
+      "id": "fast-pack-opening",
+      "name": "Fast Pack Opening",
+      "author": "WiseHorror",
+      "summary": "Einstellbare Geschwindigkeit beim Öffnen von Packs.",
+      "nexus": 3
+    },
+    {
+      "id": "auto-set-prices",
+      "name": "Auto Set Prices",
+      "author": "AToxicNinja",
+      "summary": "Setzt Preise für Waren und Karten automatisch, mit einstellbarem Aufschlag.",
+      "nexus": 9
+    },
+    {
+      "id": "auto-light-switch",
+      "name": "Auto Light Switch",
+      "author": "AToxicNinja",
+      "summary": "Schaltet das Licht jeden Tag zu einer festen Uhrzeit ein.",
+      "nexus": 1
+    },
+    {
+      "id": "more-card-expansions",
+      "name": "More Card Expansions",
+      "author": "TheDarkDragoon",
+      "summary": "Fügt drei Erweiterungen und Geister-Packs hinzu.",
+      "nexus": 48
+    },
+    {
+      "id": "one-click-restock",
+      "name": "One Click Restock",
+      "author": "Ika",
+      "summary": "Legt fehlende Ware im Einkaufsmenü mit R in den Warenkorb.",
+      "nexus": 52
+    },
+    {
+      "id": "enhanced-prefab-loader",
+      "name": "Enhanced Prefab Loader",
+      "author": "GhostNarwhal",
+      "summary": "Grundlage für Mods, die neue Gegenstände hinzufügen.",
+      "nexus": 496
+    },
+    {
+      "id": "real-tcg-overhaul",
+      "name": "Real TCG Overhaul - Pokemon Shop",
+      "author": "Real TCG Overhaul",
+      "summary": "Karten, Packs und Boxen im Pokémon-Design.",
+      "nexus": 577
+    },
+    {
+      "id": "phone-overhaul",
+      "name": "Phone - Overhaul",
+      "author": "Project TCG Overhaul",
+      "summary": "Macht aus dem Handy im Spiel ein Tablet im Querformat.",
+      "nexus": 685
+    },
+    {
+      "id": "custom-workers",
+      "name": "Custom Workers",
+      "author": "goodluckNito",
+      "summary": "Werte, Kosten und Aussehen der Mitarbeiter ändern.",
+      "nexus": 21
+    },
+    {
+      "id": "smart-shelf-fill",
+      "name": "Smart Shelf Fill",
+      "author": "le0nidas02",
+      "summary": "Füllt Regale per Taste aus den Lieferkisten im Laden, einzeln (F6) oder alle (F7).",
+      "nexus": 2192
+    }
+  ]
+}

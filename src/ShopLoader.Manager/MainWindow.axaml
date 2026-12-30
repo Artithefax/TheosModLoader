@@ -50,7 +50,7 @@
           <WrapPanel Margin="0,0,0,6">
             <Button x:Name="ToggleAllButton" Content="{Binding AllToggleText}" ToolTip.Tip="{Binding AllToggleTip}" IsEnabled="{Binding HasMods}" Margin="0,0,8,4" />
             <Button x:Name="RescanButton" Content="Neu einlesen" Margin="0,0,8,4" ToolTip.Tip="Mods und Log neu einlesen (z. B. nach dem Spielen)" />
-            <Button x:Name="CheckUpdatesButton" Content="Nach Updates suchen" IsVisible="{x:Static core:NexusAccess.Enabled}" IsEnabled="{Binding NotBusy}" Margin="0,0,8,4" />
+            <Button x:Name="CheckUpdatesButton" Content="Nach Updates suchen" IsEnabled="{Binding NotBusy}" Margin="0,0,8,4" />
             <Button x:Name="UpdateAllButton" Classes="accent" Content="{Binding UpdateAllText}" IsVisible="{Binding HasUpdates}" IsEnabled="{Binding NotBusy}" Margin="0,0,8,4" />
             <Button x:Name="BisectButton" Content="Fehlersuche ..." IsEnabled="{Binding NoBisect}" Margin="0,0,8,4"
                     ToolTip.Tip="Findet heraus, welche Mod ein Problem verursacht: schaltet nacheinander Hälften aus, du spielst kurz und sagst, ob es noch auftritt." />
@@ -135,6 +135,46 @@
                       <Button Content="Ordner" Click="OnOpenModFolder" Margin="3" />
                       <Button Content="Entfernen" Click="OnRemoveMod" Margin="3" />
                     </WrapPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Katalog">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="8,4">
+          <WrapPanel Margin="0,0,0,6">
+            <TextBox Text="{Binding CatalogSearch}" Watermark="Katalog durchsuchen ..." Width="260" Margin="0,0,8,4" />
+            <Button x:Name="ReloadCatalogButton" Content="Neu laden" Margin="0,0,8,4" />
+            <Button x:Name="CatalogHelpButton" Content="Über den Katalog" Margin="0,0,8,4" ToolTip.Tip="Auf GitHub ansehen, wie der Katalog funktioniert und wie man Mods einträgt" />
+          </WrapPanel>
+          <TextBlock Grid.Row="1" Text="{Binding CatalogNote}" Classes="muted" FontSize="12" Margin="2,0,0,8" />
+          <ListBox Grid.Row="2" Classes="mods" ItemsSource="{Binding CatalogItems}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:CatalogItemVM">
+                <Border Classes="card">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="{Binding AuthorText}" Classes="muted" VerticalAlignment="Bottom" />
+                        <Border CornerRadius="6" Padding="6,1" Background="{Binding SourceBrush}" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding SourceLabel}" FontSize="11" />
+                        </Border>
+                        <Border CornerRadius="6" Padding="6,1" Background="{Binding InstalledBrush}" VerticalAlignment="Center" IsVisible="{Binding IsInstalled}">
+                          <TextBlock Text="{Binding InstalledText}" FontSize="11" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="12" />
+                      <TextBlock Text="{Binding RequiresText}" IsVisible="{Binding HasRequires}" Foreground="#E0B354" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                      <Button Classes="accent" Content="{Binding InstallText}" Click="OnCatalogInstall" IsVisible="{Binding CanInstall}"
+                              IsEnabled="{Binding $parent[Window].((local:MainViewModel)DataContext).NotBusy}" Margin="3" />
+                      <Button Content="{Binding PageText}" Click="OnCatalogPage" Margin="3" />
+                    </StackPanel>
                   </Grid>
                 </Border>
               </DataTemplate>

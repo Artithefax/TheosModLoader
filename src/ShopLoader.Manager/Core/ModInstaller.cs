@@ -26,6 +26,8 @@ namespace ShopLoader.Manager.Core
         public int? NexusModId { get; init; }
         public int? NexusFileId { get; init; }
         public string Source { get; init; }
+        public string GitHubRepo { get; init; }
+        public string GitHubTag { get; init; }
         public string Collection { get; init; }
         public string CollectionName { get; init; }
         /// <summary>Name und Kategorie der Nexus-Datei (z. B. "Base Set Holo", OPTIONAL).</summary>
@@ -160,6 +162,7 @@ namespace ShopLoader.Manager.Core
             string name = SafeName(source?.DisplayName ?? Path.GetFileNameWithoutExtension(originalPath));
             var all = store.All();
             var old = (source?.NexusModId != null ? all.FirstOrDefault(r => r.Meta?.NexusModId == source.NexusModId) : null)
+                      ?? (source?.GitHubRepo != null ? all.FirstOrDefault(r => string.Equals(r.Meta?.GitHubRepo, source.GitHubRepo, StringComparison.OrdinalIgnoreCase)) : null)
                       ?? all.FirstOrDefault(r => string.Equals(r.Key, name, StringComparison.OrdinalIgnoreCase));
             string key = old?.Key ?? UniqueKey(name, all);
             bool additive = IsAdditionalFile(source, old?.Meta);
@@ -357,6 +360,8 @@ namespace ShopLoader.Manager.Core
                 NexusModId = old.NexusModId,
                 NexusFileId = old.NexusFileId,
                 Source = source?.Source ?? old.Source,
+                GitHubRepo = source?.GitHubRepo,
+                GitHubTag = source?.GitHubTag,
                 Collection = source?.Collection,
                 CollectionName = source?.CollectionName,
                 NexusFileName = source?.NexusFileName,
@@ -401,6 +406,8 @@ namespace ShopLoader.Manager.Core
                 NexusModId = source?.NexusModId,
                 NexusFileId = source?.NexusFileId,
                 Source = source?.Source,
+                GitHubRepo = source?.GitHubRepo,
+                GitHubTag = source?.GitHubTag,
                 Collections = old?.AllCollections(),
                 Files = additive ? old?.AllFiles() : null,
                 InstalledAt = DateTime.Now,

@@ -23,6 +23,8 @@ Entfernen geht unter „Einstellungen“, Mods und Spielstände bleiben erhalten
 
 - Findet das Spiel über Steam, installiert und aktualisiert den Loader und bei Bedarf BepInEx 5.
 - Installiert eigene Mods (`mod.json`) und BepInEx-Mods aus ZIP, 7z, RAR oder DLL. MelonLoader-Mods gehen nicht.
+- **Katalog:** Mod-Liste aus [catalog/catalog.json](catalog/README.md). Mods mit GitHub-Release installiert und aktualisiert der
+  Manager direkt, bei Nexus-Mods öffnet er die Seite. Die Mods bleiben bei ihren Autoren und sind nicht geprüft.
 - **Diagnose:** zeigt nach dem Spielen je Mod „läuft“, „Fehler“ oder „nicht geladen“ mit Grund, dazu fehlende
   Abhängigkeiten und doppelte Plugins.
 - **Fehlersuche:** schaltet nacheinander Hälften der Mods aus, bis der Verursacher feststeht.

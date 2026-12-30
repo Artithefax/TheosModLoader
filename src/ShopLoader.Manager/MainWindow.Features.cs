@@ -14,7 +14,7 @@ namespace ShopLoader.Manager
     /// <summary>Diagnose, Suche/Sortierung, Profile, Fehlersuche, Alle aktualisieren, Vorige Version, Mod-Einstellungen, Spielstände, Selbst-Update.</summary>
     public partial class MainWindow
     {
-        private const int SavesTab = 3;
+        private const int SavesTab = 4;
         private Diagnostics _diag;
         private readonly Dictionary<string, string> _updates = new Dictionary<string, string>();           // Mod-Key -> neue Version
         private readonly Dictionary<string, List<string>> _configPaths = new Dictionary<string, List<string>>();
@@ -40,13 +40,18 @@ namespace ShopLoader.Manager
                     case nameof(MainViewModel.ProfileIndex):
                         if (!_buildingProfiles) SwitchProfile(); break;
                     case nameof(MainViewModel.SelectedTab):
-                        if (_vm.SelectedTab == SavesTab) LoadSaves(); break;
+                        if (_vm.SelectedTab == SavesTab) LoadSaves();
+                        if (_vm.SelectedTab == CatalogTab && _catalog == null) _ = LoadCatalog(); break;
+                    case nameof(MainViewModel.CatalogSearch):
+                        ShowCatalog(); break;
                     case nameof(MainViewModel.AutoCheckManager):
                         _settings.AutoCheckManagerUpdates = _vm.AutoCheckManager; _settings.Save(); break;
                     case nameof(MainViewModel.UpdateRepo):
                         _settings.UpdateRepo = string.IsNullOrWhiteSpace(_vm.UpdateRepo) ? SelfUpdater.DefaultRepo : _vm.UpdateRepo.Trim(); _settings.Save(); break;
                 }
             };
+            ReloadCatalogButton.Click += async (_, _) => await LoadCatalog();
+            CatalogHelpButton.Click += (_, _) => OpenUrl(Catalog.HelpUrl);
             SaveProfileButton.Click += async (_, _) => await SaveProfileAs();
             DeleteProfileButton.Click += async (_, _) => await DeleteProfile();
             UpdateAllButton.Click += async (_, _) => await UpdateAll();
@@ -378,14 +383,15 @@ namespace ShopLoader.Manager
 
         private async Task UpdateAll()
         {
-            var todo = _allMods.Where(m => _updates.ContainsKey(m.Key) && m.Meta?.NexusModId != null).ToList();
+            var todo = _allMods.Where(m => _updates.ContainsKey(m.Key) && (m.Meta?.NexusModId != null || m.Meta?.GitHubRepo != null)).ToList();
             if (todo.Count == 0) return;
             if (!await Dialogs.Confirm(this, "Alle aktualisieren",
                     $"{todo.Count} Mods aktualisieren?\n\n{string.Join("\n", todo.Select(m => $"• {m.Name}: v{m.Version?.TrimStart('v', 'V')} → v{_updates[m.Key].TrimStart('v', 'V')}"))}\n\n" +
                     "Die alten Versionen werden gesichert, über \"Zurück auf ...\" kommst du jederzeit zurück. " +
-                    "Mit kostenlosem Nexus-Konto öffnet sich für jede Mod die Nexus-Seite, dort wie gewohnt klicken.", "Aktualisieren")) return;
+                    (todo.Any(m => m.Meta.GitHubRepo == null) ? "Mit kostenlosem Nexus-Konto öffnet sich für jede Nexus-Mod die Nexus-Seite, dort wie gewohnt klicken." : ""), "Aktualisieren")) return;
             foreach (var m in todo)
             {
+                if (m.Meta.GitHubRepo != null) { await InstallFromGitHub(EntryFor(m), false); continue; }
                 _updates.Remove(m.Key);
                 await InstallFromLink(NexusLink.ForMod(m.Meta.NexusGame ?? Game.NexusDomain, m.Meta.NexusModId.Value));
             }

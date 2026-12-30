@@ -35,5 +35,7 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <!-- Mitgelieferter Stand des Katalogs, falls GitHub nicht erreichbar ist -->
+    <EmbeddedResource Include="..\..\catalog\catalog.json" LogicalName="catalog.json" />
   </ItemGroup>
 </Project>

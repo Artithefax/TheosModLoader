@@ -30,7 +30,7 @@ namespace ShopLoader.Manager
         public string Name => Mod.Name;
         public string VersionText => string.IsNullOrEmpty(Mod.Version) ? "" : "v" + Mod.Version.TrimStart('v', 'V');
         public string Description => string.IsNullOrWhiteSpace(Mod.Description) ? (Mod.Authors != null ? "von " + Mod.Authors : "") : Mod.Description;
-        public string SourceText => Mod.Meta?.NexusModId != null ? $"Nexus Mods #{Mod.Meta.NexusModId}" : (Mod.Meta != null ? "Aus Datei installiert" : "Von Hand installiert");
+        public string SourceText => Mod.Meta?.NexusModId != null ? $"Nexus Mods #{Mod.Meta.NexusModId}" : Mod.Meta?.GitHubRepo != null ? "GitHub: " + Mod.Meta.GitHubRepo : (Mod.Meta != null ? "Aus Datei installiert" : "Von Hand installiert");
         public string KindLabel => Mod.KindLabel;
         public IBrush KindBrush => Mod.Kind == ModKind.ShopLoader ? Brushes2.Accent : Brushes2.Purple;
         public bool HasNexus => Mod.NexusUrl != null;
@@ -176,6 +176,11 @@ namespace ShopLoader.Manager
         private bool _hasModFilters; public bool HasModFilters { get => _hasModFilters; set => Set(ref _hasModFilters, value); }
         private string _allToggleText = "Alle ausschalten"; public string AllToggleText { get => _allToggleText; set => Set(ref _allToggleText, value); }
         private string _allToggleTip = ""; public string AllToggleTip { get => _allToggleTip; set => Set(ref _allToggleTip, value); }
+        // ---- Katalog
+        public ObservableCollection<CatalogItemVM> CatalogItems { get; } = new ObservableCollection<CatalogItemVM>();
+        private string _catalogSearch; public string CatalogSearch { get => _catalogSearch; set => Set(ref _catalogSearch, value); }
+        private string _catalogNote = "Der Katalog wird geladen, sobald du diesen Tab öffnest."; public string CatalogNote { get => _catalogNote; set => Set(ref _catalogNote, value); }
+
         private int _selectedTab; public int SelectedTab { get => _selectedTab; set => Set(ref _selectedTab, value); }
 
         // ---- Suche, Sortierung, Diagnose

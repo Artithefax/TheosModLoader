@@ -37,6 +37,9 @@ namespace ShopLoader.Manager.Core
         [JsonPropertyName("nexusModId")] public int? NexusModId { get; set; }
         [JsonPropertyName("nexusFileId")] public int? NexusFileId { get; set; }
         [JsonPropertyName("source")] public string Source { get; set; }
+        /// <summary>"Besitzer/Repo" und Release-Tag, wenn die Mod über den Katalog aus einem GitHub-Release kam.</summary>
+        [JsonPropertyName("githubRepo")] public string GitHubRepo { get; set; }
+        [JsonPropertyName("githubTag")] public string GitHubTag { get; set; }
         /// <summary>Alte Einzelangabe (Manager 0.2.0), wird beim Lesen in Collections übernommen.</summary>
         [JsonPropertyName("collection")] public string Collection { get; set; }
         /// <summary>Alle Nexus-Kollektionen, über die diese Mod installiert oder erkannt wurde.</summary>

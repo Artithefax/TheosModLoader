@@ -22,7 +22,7 @@ namespace ShopLoader.Manager
         private readonly SemaphoreSlim _queue = new SemaphoreSlim(1, 1);
         private readonly DownloadWatcher _watcher = new DownloadWatcher();
         private readonly string[] _startArgs;
-        private const int SettingsTab = 2;
+        private const int SettingsTab = 3;
         private DispatcherTimer _clipTimer;
         private string _lastClip;
         private bool _clipPrimed;
@@ -233,6 +233,7 @@ namespace ShopLoader.Manager
 
             var mods = new ModLibrary(game).Scan();
             _allMods = mods;
+            ShowCatalog();
             RunDiagnosis(game, mods);
             SyncActiveProfile(mods);
             BuildModFilters(mods);
@@ -562,12 +563,17 @@ namespace ShopLoader.Manager
         private async Task CheckUpdates()
         {
             var nexus = new NexusClient(_settings.NexusApiKey);
-            var withNexus = _allMods.Where(m => m.Meta?.NexusModId != null).Select(m => new ModItem(m)).ToList();
-            if (withNexus.Count == 0) { Log("Keine Mods aus Nexus installiert, nichts zu prüfen."); return; }
-            if (!nexus.HasKey) { Log("Für die Update-Prüfung fehlt der Nexus-API-Schlüssel."); return; }
+            var withGitHub = _allMods.Where(m => m.Meta?.GitHubRepo != null).ToList();
+            var withNexus = NexusAccess.Enabled ? _allMods.Where(m => m.Meta?.NexusModId != null && m.Meta.GitHubRepo == null).Select(m => new ModItem(m)).ToList() : new List<ModItem>();
+            if (withNexus.Count > 0 && !nexus.HasKey) { Log("Für die Update-Prüfung bei Nexus fehlt der API-Schlüssel."); withNexus.Clear(); }
+            if (withNexus.Count + withGitHub.Count == 0)
+            {
+                Log(NexusAccess.Enabled ? "Keine Mods, die sich prüfen lassen." : "Keine Mods aus GitHub-Releases installiert. Nexus-Mods lassen sich in dieser Version nicht prüfen.");
+                return;
+            }
             await Run("Suche Updates", async (log, ct) =>
             {
-                int found = 0;
+                int found = 0, failed = 0;
                 var updates = new Dictionary<string, string>();
                 foreach (var item in withNexus)
                 {
@@ -580,10 +586,25 @@ namespace ShopLoader.Manager
                         found++;
                     }
                 }
+                foreach (var mod in withGitHub)
+                {
+                    try
+                    {
+                        var rel = await GitHubReleases.GetLatest(mod.Meta.GitHubRepo, ct);
+                        if (rel == null || !IsNewer(rel.Tag, mod.Meta.GitHubTag)) continue;
+                        updates[mod.Key] = rel.Tag;
+                        found++;
+                    }
+                    catch (Exception ex) when (ex is System.Net.Http.HttpRequestException || ex is InvalidOperationException || ex is OperationCanceledException)
+                    {
+                        failed++;
+                        log.Report($"{mod.Name}: Prüfung fehlgeschlagen: {ex.Message}");
+                    }
+                }
                 _updates.Clear();
                 foreach (var kv in updates) _updates[kv.Key] = kv.Value;
                 Refresh();
-                log.Report(found == 0 ? "Alle Nexus-Mods sind aktuell." : $"{found} Update(s) gefunden.");
+                log.Report(found > 0 ? $"{found} Update(s) gefunden." : failed > 0 ? "Keine Updates gefunden, aber nicht alle Mods ließen sich prüfen." : "Alle geprüften Mods sind aktuell.");
             });
         }
 
@@ -658,6 +679,7 @@ namespace ShopLoader.Manager
         {
             var item = ItemOf(sender);
             var meta = item?.Mod.Meta;
+            if (meta?.GitHubRepo != null) { await InstallFromGitHub(EntryFor(item.Mod), false); return; }
             if (meta?.NexusModId == null) return;
             _updates.Remove(item.Mod.Key);
             await InstallFromLink(NexusLink.ForMod(meta.NexusGame ?? Game.NexusDomain, meta.NexusModId.Value));
