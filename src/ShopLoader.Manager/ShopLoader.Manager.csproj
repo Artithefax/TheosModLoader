@@ -34,6 +34,8 @@
     <TrimmerRootAssembly Include="SharpCompress" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Gemeinsam mit dem Loader: Aufbau der Spielstand-Sicherungen -->
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
     <AvaloniaResource Include="Assets\**" />
     <!-- Mitgelieferter Stand des Katalogs, falls GitHub nicht erreichbar ist -->
     <EmbeddedResource Include="..\..\catalog\catalog.json" LogicalName="catalog.json" />

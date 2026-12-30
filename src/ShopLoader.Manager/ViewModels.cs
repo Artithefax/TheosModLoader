@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -106,20 +107,37 @@ namespace ShopLoader.Manager
         public string RollbackTip => Previous == null ? "" : "Stellt die gesicherte Version wieder her: " + Previous.Label;
     }
 
+    /// <summary>Ein Speicherplatz des Spiels, wie er jetzt ist.</summary>
+    public sealed class LiveSlotVM
+    {
+        public int Slot { get; init; }
+        public SaveInfo Info { get; init; }
+        public DateTime? Saved { get; init; }
+        public string Title => SaveBackups.SlotName(Slot) + (string.IsNullOrEmpty(Info?.Shop) ? "" : $"  „{Info.Shop}“");
+        public string Detail => Saved == null ? "leer" : Info?.Text ?? "Inhalt nicht lesbar";
+        public string SavedText => Saved == null ? "" : $"gespeichert {Saved:dd.MM. HH:mm}";
+    }
+
+    /// <summary>Ein Spielstand in einer Sicherung, mit Knopf zum Zurückholen.</summary>
     public sealed class SaveSlotVM
     {
         public SaveBackups.Backup Backup { get; init; }
-        public int? Slot { get; init; }
-        public string Label => Slot == null ? "Alle zurückholen" : $"Spielstand {Slot}";
+        public int Slot { get; init; }
+        public SaveInfo Info { get; init; }
+        public string Name => SaveBackups.SlotName(Slot);
+        public string Detail => Info?.Text ?? "";
     }
 
     public sealed class SaveBackupVM
     {
         public SaveBackups.Backup Backup { get; init; }
-        public string Title => Backup.Time.ToString("dddd, dd.MM.yyyy  HH:mm", new System.Globalization.CultureInfo("de-DE"));
-        public string Detail => (Backup.Slots.Count == 1 ? "Spielstand " : "Spielstände ") + string.Join(", ", Backup.Slots) +
-                                $"  ·  {Backup.Bytes / 1024.0 / 1024.0:0.0} MB" + (string.IsNullOrEmpty(Backup.Note) ? "" : "  ·  " + Backup.Note);
-        public System.Collections.Generic.List<SaveSlotVM> Buttons { get; init; }
+        public System.Collections.Generic.List<SaveSlotVM> Slots { get; init; }
+        private string When => Backup.Time.ToString("dddd, dd.MM.yyyy  HH:mm", new System.Globalization.CultureInfo("de-DE"));
+        public string Title => Backup.Note ?? When;
+        public string Detail => (Backup.Note == null ? "automatisch" : When) + $"  ·  {Backup.Bytes / 1024.0 / 1024.0:0.0} MB" +
+                                (Backup.HasModFiles ? "" : "  ·  ohne die Speicherdateien anderer Mods");
+        public string NameButton => Backup.Note == null ? "Benennen" : "Umbenennen";
+        public bool HasSeveral => Backup.Slots.Count > 1;
     }
 
     public static class Brushes2
@@ -214,6 +232,11 @@ namespace ShopLoader.Manager
         // ---- Spielstände
         public ObservableCollection<SaveBackupVM> Saves { get; } = new ObservableCollection<SaveBackupVM>();
         private string _savesInfo; public string SavesInfo { get => _savesInfo; set => Set(ref _savesInfo, value); }
+        public ObservableCollection<LiveSlotVM> LiveSlots { get; } = new ObservableCollection<LiveSlotVM>();
+        /// <summary>0 alle Plätze, sonst Platz + 1.</summary>
+        private int _saveFilter; public int SaveFilter { get => _saveFilter; set => Set(ref _saveFilter, value); }
+        private int _keepIndex; public int KeepIndex { get => _keepIndex; set => Set(ref _keepIndex, value); }
+        private string _noSavesText; public string NoSavesText { get => _noSavesText; set => Set(ref _noSavesText, value); }
         private bool _noSaves; public bool NoSaves { get => _noSaves; set => Set(ref _noSaves, value); }
 
         // ---- Manager-Update

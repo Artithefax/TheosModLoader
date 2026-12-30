@@ -328,36 +328,80 @@
       </TabItem>
 
       <TabItem Header="Spielstände">
-        <Grid RowDefinitions="Auto,Auto,*" Margin="8,4">
-          <WrapPanel Margin="0,0,0,8">
-            <Button x:Name="RefreshSavesButton" Content="Neu einlesen" Margin="0,0,8,4" />
-            <Button x:Name="OpenSaveDirButton" Content="Spielstand-Ordner öffnen" Margin="0,0,8,4" />
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="8,4">
+          <WrapPanel Margin="0,0,0,4">
+            <Button x:Name="BackupNowButton" Classes="accent" Content="Jetzt sichern" Margin="0,0,8,4" IsEnabled="{Binding NotBusy}"
+                    ToolTip.Tip="Sichert alle Spielstände unter einem Namen. Benannte Sicherungen werden nie automatisch gelöscht." />
+            <Button x:Name="ImportSaveButton" Content="Sicherung importieren ..." Margin="0,0,8,4" IsEnabled="{Binding NotBusy}" />
             <Button x:Name="OpenBackupDirButton" Content="Sicherungs-Ordner öffnen" Margin="0,0,8,4" />
+            <Button x:Name="OpenSaveDirButton" Content="Spielstand-Ordner öffnen" Margin="0,0,8,4" />
+            <Button x:Name="RefreshSavesButton" Content="Neu einlesen" Margin="0,0,8,4" />
           </WrapPanel>
-          <TextBlock Grid.Row="1" Text="{Binding SavesInfo}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="2,0,0,8" />
-          <TextBlock Grid.Row="2" IsVisible="{Binding NoSaves}" Classes="muted" Margin="4,20"
-                     Text="Noch keine Sicherungen. TheosModLoader sichert deine Spielstände bei jedem Spielstart automatisch." />
-          <ListBox Grid.Row="2" Classes="mods" ItemsSource="{Binding Saves}" Background="Transparent">
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding LiveSlots}" Margin="0,2,0,4">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:LiveSlotVM">
+                <Border Classes="section" Padding="12,8" Margin="0,0,8,0">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SavedText}" Classes="muted" FontSize="12" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Grid.Row="2" Text="{Binding SavesInfo}" Classes="muted" FontSize="12" Margin="2,2,0,6" />
+          <WrapPanel Grid.Row="3" Margin="0,0,0,6">
+            <TextBlock Text="Sicherungen von" VerticalAlignment="Center" Margin="2,0,8,0" />
+            <ComboBox SelectedIndex="{Binding SaveFilter}" MinWidth="170" Margin="0,0,20,0">
+              <ComboBoxItem Content="allen Spielständen" />
+              <ComboBoxItem Content="Autospeicher" />
+              <ComboBoxItem Content="Spielstand 1" />
+              <ComboBoxItem Content="Spielstand 2" />
+              <ComboBoxItem Content="Spielstand 3" />
+            </ComboBox>
+            <TextBlock Text="Automatische behalten" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox SelectedIndex="{Binding KeepIndex}" MinWidth="110">
+              <ComboBoxItem Content="letzte 10" />
+              <ComboBoxItem Content="letzte 20" />
+              <ComboBoxItem Content="letzte 50" />
+              <ComboBoxItem Content="letzte 100" />
+            </ComboBox>
+          </WrapPanel>
+          <TextBlock Grid.Row="4" IsVisible="{Binding NoSaves}" Classes="muted" Margin="4,20" Text="{Binding NoSavesText}" />
+          <ListBox Grid.Row="4" Classes="mods" ItemsSource="{Binding Saves}" Background="Transparent">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="local:SaveBackupVM">
                 <Border Classes="card" Padding="12,8">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel VerticalAlignment="Center" Spacing="2">
-                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                      <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" />
-                    </StackPanel>
-                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Buttons}" VerticalAlignment="Center">
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel MaxWidth="520" HorizontalAlignment="Right" /></ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                        <Button Content="Alle zurückholen" Click="OnRestoreAllSaves" IsVisible="{Binding HasSeveral}" />
+                        <Button Content="{Binding NameButton}" Click="OnRenameSave"
+                                ToolTip.Tip="Benannte Sicherungen werden nie automatisch gelöscht." />
+                        <Button Content="Löschen" Click="OnDeleteSave" />
+                      </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Slots}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="local:SaveSlotVM">
-                          <Button Content="{Binding Label}" Click="OnRestoreSave" Margin="3"
-                                  ToolTip.Tip="Diesen Stand zurückholen. Der jetzige Stand wird vorher gesichert." />
+                          <Grid ColumnDefinitions="110,*,Auto" Margin="0,2">
+                            <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="muted" FontSize="13" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Content="Zurückholen" Click="OnRestoreSave" FontSize="12" Padding="10,3"
+                                    ToolTip.Tip="Setzt nur diesen Spielstand zurück. Der jetzige Stand wird vorher gesichert." />
+                          </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                  </Grid>
+                  </StackPanel>
                 </Border>
               </DataTemplate>
             </ListBox.ItemTemplate>

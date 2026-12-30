@@ -40,8 +40,12 @@ namespace ShopLoader.Manager
                     case nameof(MainViewModel.ProfileIndex):
                         if (!_buildingProfiles) SwitchProfile(); break;
                     case nameof(MainViewModel.SelectedTab):
-                        if (_vm.SelectedTab == SavesTab) LoadSaves();
+                        if (_vm.SelectedTab == SavesTab) _ = LoadSaves();
                         if (_vm.SelectedTab == CatalogTab && _catalog == null) _ = LoadCatalog(); break;
+                    case nameof(MainViewModel.SaveFilter):
+                        ShowSaves(); break;
+                    case nameof(MainViewModel.KeepIndex):
+                        ChangeKeep(); break;
                     case nameof(MainViewModel.CatalogSearch):
                         ShowCatalog(); break;
                     case nameof(MainViewModel.AutoCheckManager):
@@ -61,9 +65,7 @@ namespace ShopLoader.Manager
             BisectGoneButton.Click += (_, _) => AnswerBisect(false);
             BisectStopButton.Click += (_, _) => StopBisect(true);
             BisectDisableButton.Click += (_, _) => DisableCulprit();
-            RefreshSavesButton.Click += (_, _) => LoadSaves();
-            OpenSaveDirButton.Click += (_, _) => OpenPath(SaveBackups.SaveDir);
-            OpenBackupDirButton.Click += (_, _) => OpenPath(new SaveBackups(_vm.GamePath ?? "").BackupRoot);
+            InitSaves();
             CheckManagerUpdateButton.Click += async (_, _) => await CheckManagerUpdate(true);
             ApplyManagerUpdateButton.Click += async (_, _) => await ApplyManagerUpdate();
         }
@@ -434,50 +436,6 @@ namespace ShopLoader.Manager
             var w = new ConfigWindow(item.Name, files, Game.IsRunning());
             await w.ShowDialog(this);
             if (w.Saved) Log($"Einstellungen von {item.Name} gespeichert. Sie gelten beim nächsten Spielstart.");
-        }
-
-        // ------------------------------------------------------------------ Spielstände
-
-        private void LoadSaves()
-        {
-            _vm.Saves.Clear();
-            if (!Game.IsValidPath(_vm.GamePath)) { _vm.NoSaves = true; return; }
-            var sb = new SaveBackups(_vm.GamePath);
-            foreach (var b in sb.List())
-            {
-                var buttons = b.Slots.Select(s => new SaveSlotVM { Backup = b, Slot = s }).ToList();
-                if (b.Slots.Count > 1) buttons.Add(new SaveSlotVM { Backup = b, Slot = null });
-                _vm.Saves.Add(new SaveBackupVM { Backup = b, Buttons = buttons });
-            }
-            _vm.NoSaves = _vm.Saves.Count == 0;
-            string dir = SaveBackups.SaveDir;
-            var live = Directory.Exists(dir)
-                ? Directory.GetFiles(dir, "savedGames_Release*").Select(f => (Slot: SaveBackups.SlotOf(Path.GetFileName(f)), Time: File.GetLastWriteTime(f)))
-                    .Where(x => x.Slot != null).GroupBy(x => x.Slot.Value).OrderBy(g => g.Key).Select(g => $"Spielstand {g.Key} (zuletzt gespeichert {g.Max(x => x.Time):dd.MM. HH:mm})").ToList()
-                : new List<string>();
-            _vm.SavesInfo = "TheosModLoader sichert deine Spielstände bei jedem Spielstart (die letzten 10). Beim Zurückholen wird der jetzige Stand vorher gesichert, es geht also nichts verloren. " +
-                            "Das Spiel muss dafür beendet sein.\n" + (live.Count > 0 ? "Jetzt im Spiel: " + string.Join(", ", live) : "Im Spielstand-Ordner liegen noch keine Spielstände.");
-        }
-
-        private async void OnRestoreSave(object sender, RoutedEventArgs e)
-        {
-            if ((sender as Control)?.DataContext is not SaveSlotVM slot) return;
-            string what = slot.Slot == null ? "alle Spielstände" : $"Spielstand {slot.Slot}";
-            if (!await Dialogs.Confirm(this, "Spielstand zurückholen",
-                    $"{what} auf den Stand vom {slot.Backup.Time:dd.MM.yyyy HH:mm} zurücksetzen?\n\nDer jetzige Stand wird vorher gesichert und erscheint danach oben in der Liste.", "Zurückholen")) return;
-            try
-            {
-                var sb = new SaveBackups(_vm.GamePath);
-                if (Game.IsRunning()) throw new InvalidOperationException("Bitte zuerst das Spiel beenden.");
-                string safety = sb.SafetyBackup();
-                int n = sb.Restore(slot.Backup, slot.Slot);
-                Log($"{what} zurückgeholt ({n} Dateien)." + (safety != null ? " Vorheriger Stand gesichert." : ""));
-            }
-            catch (Exception ex)
-            {
-                Log("Fehler: " + ex.Message);
-            }
-            LoadSaves();
         }
 
         // ------------------------------------------------------------------ Selbst-Update

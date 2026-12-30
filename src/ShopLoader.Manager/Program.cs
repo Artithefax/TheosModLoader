@@ -11,6 +11,7 @@ namespace ShopLoader.Manager
         public static int Main(string[] args)
         {
             if (args.Length > 0 && args[0] == "--selftest") return SelfTest.Run(args);
+            if (args.Length > 0 && args[0] == "--test-saves") return SaveTest.Run();
             if (args.Length > 1 && args[0] == "--check-catalog") return SelfTest.CheckCatalog(args[1]);
             if (args.Length > 0 && args[0] == "--after-update")
             {

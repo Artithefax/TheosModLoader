@@ -30,7 +30,7 @@ Entfernen geht unter „Einstellungen“, Mods und Spielstände bleiben erhalten
 - **Fehlersuche:** schaltet nacheinander Hälften der Mods aus, bis der Verursacher feststeht.
 - **Profile** für verschiedene Mod-Zusammenstellungen, Suche und Sortierung.
 - **Mod-Einstellungen** (BepInEx-`.cfg` und `config.json`) direkt bearbeiten.
-- **Spielstände:** Der Loader sichert sie bei jedem Spielstart, der Manager holt sie auf Wunsch zurück.
+- **Spielstände:** Der Loader sichert sie bei jedem Spielstart samt den Speicherdateien der Mods. Im Manager siehst du Tag, Level und Geld, sicherst per Knopf und holst einzelne Spielstände zurück.
 - **Selbst-Update** über GitHub, mit Prüfung der SHA-256-Summe.
 
 **Nexus Mods:** Direktes Installieren von Nexus-Links, Kollektionen und Nexus-Updates ist in der öffentlichen Version aus,
@@ -174,8 +174,21 @@ Der Spielstand selbst enthält nur Daten des Originalspiels. Folgen:
   geladen und beim nächsten Speichern als `slot<N>.nicht-geladen-<Zeit>.json` aufgehoben.
 - Ältere Spielstände (vor 0.3.0) mit Mod-Karten werden beim ersten Speichern umgestellt.
 
-Bei jedem Start kopiert TheosModLoader außerdem die Spielstände samt dieser Dateien nach
-`ShopLoader\backups\<Datum>` (die letzten 10 bleiben).
+### Sicherungen
+
+Bei jedem Spielstart packt TheosModLoader den Speicherordner nach `ShopLoader\backups\<Zeit>.zip`, wenn seit der
+letzten Sicherung gespeichert wurde. Darin sind auch die Dateien, die andere Mods dort ablegen
+(z. B. `Basement_Save1.json`), aber keine Logs. Die letzten 20 automatischen Sicherungen bleiben (im Manager einstellbar).
+
+Im Manager unter „Spielstände“:
+
+- **Jetzt sichern** legt eine benannte Sicherung an. Benannte Sicherungen (`<Zeit> <Name>.zip`) werden nie automatisch gelöscht.
+- **Zurückholen** setzt einen einzelnen Spielstand oder alle zurück. Der jetzige Stand wird vorher gesichert
+  (die letzten 5 davon bleiben). Das Spiel muss dafür beendet sein.
+- Dateien, die zu keinem bestimmten Spielstand gehören (z. B. ID-Listen von Mods), werden nur ergänzt, wenn sie fehlen.
+- Sicherungen bis 0.6 sind Ordner ohne die Dateien anderer Mods. Sie lassen sich weiter zurückholen.
+
+Zum Prüfen beim Entwickeln: `TheosModLoader.exe --test-saves` (arbeitet in einem Wegwerf-Ordner).
 
 ## BepInEx-Mods
 
