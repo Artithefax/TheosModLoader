@@ -1,0 +1,14 @@
+{
+  "id": "glutfuchs",
+  "name": "Glutfuchs",
+  "description": "Ein Fuchs aus Funken. Erscheint nur in gemoddeten Laeden.",
+  "artist": "ShopLoader",
+  "set": "Tetramon",
+  "rarity": "Epic",
+  "element": "Fire",
+  "image": "images/glutfuchs.png",
+  "stats": { "hp": 80, "strength": 24, "vitality": 14, "spirit": 18, "magic": 30, "speed": 26 },
+  "translations": {
+    "en": { "name": "Ember Fox", "description": "A fox made of sparks. Only found in modded shops." }
+  }
+}

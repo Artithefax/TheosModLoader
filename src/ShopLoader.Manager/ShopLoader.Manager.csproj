@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    TheosModLoader (Manager): installiert und verwaltet Mods (ShopLoader- und BepInEx-Mods),
+    auch direkt aus Nexus-Mods-Links. Eigenstaendiges Programm, laeuft ausserhalb des Spiels.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>TheosModLoader</AssemblyName>
+    <RootNamespace>ShopLoader.Manager</RootNamespace>
+    <!-- Version steht in Directory.Build.props, gemeinsam mit dem Loader -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Nur zum Testen und fuer die Registrierung bei Nexus, siehe Core/NexusAccess.cs -->
+    <DefineConstants Condition="'$(NexusTestBuild)' == 'true'">$(DefineConstants);NEXUS_PERSONAL_KEY</DefineConstants>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Veroeffentlicht wird gekuerzt (Trimming), Reflection fuer System.Text.Json bleibt aber an -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+    <PackageReference Include="SharpCompress" Version="0.49.1" />
+    <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Eigene Typen und SharpCompress nie kuerzen (JSON, Archivformate per Reflection) -->
+    <TrimmerRootAssembly Include="TheosModLoader" />
+    <TrimmerRootAssembly Include="SharpCompress" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+</Project>

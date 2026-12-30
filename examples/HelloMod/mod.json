@@ -1,0 +1,10 @@
+{
+  "id": "hellomod",
+  "name": "Hello Mod",
+  "version": "0.2.0",
+  "authors": ["Robs"],
+  "description": "Beispielmod fuer TheosModLoader: Log-Ausgaben, ein Harmony-Patch und ein kleines Overlay.",
+  "assembly": "HelloMod.dll",
+  "entryPoint": "HelloMod.HelloMod",
+  "loaderVersion": "0.2.0"
+}

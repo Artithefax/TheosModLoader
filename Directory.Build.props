@@ -1,0 +1,29 @@
+<Project>
+  <!--
+    Gemeinsame Einstellungen fuer alle Projekte.
+    GamePath zeigt auf den Spielordner. Ueberschreiben mit:
+      dotnet build -p:GamePath="X:\Pfad\zum\Spiel"
+    oder per Datei GamePath.props.user (wird nicht eingecheckt).
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)GamePath.props.user" Condition="Exists('$(MSBuildThisFileDirectory)GamePath.props.user')" />
+
+  <PropertyGroup>
+    <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\TCG Card Shop Simulator</GamePath>
+    <ManagedPath>$(GamePath)\Card Shop Simulator_Data\Managed</ManagedPath>
+
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DebugType>portable</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Version>0.5.0</Version>
+    <Authors>Robs</Authors>
+    <Product>TheosModLoader</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

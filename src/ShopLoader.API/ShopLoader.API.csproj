@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Oeffentliche Schnittstelle fuer Modder. Moeglichst stabil halten. -->
+  <PropertyGroup>
+    <AssemblyName>ShopLoader.API</AssemblyName>
+    <RootNamespace>ShopLoader</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Newtonsoft.Json liefert das Spiel mit; nur referenzieren. -->
+    <Reference Include="Newtonsoft.Json"><HintPath>$(ManagedPath)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(ManagedPath)\netstandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

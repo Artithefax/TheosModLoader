@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Wird von Unity Doorstop geladen. Bewusst ohne Abhaengigkeiten ausser mscorlib. -->
+  <PropertyGroup>
+    <AssemblyName>ShopLoader.Bootstrap</AssemblyName>
+    <RootNamespace>Doorstop</RootNamespace>
+  </PropertyGroup>
+</Project>

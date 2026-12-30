@@ -1,0 +1,19 @@
+TheosModLoader
+==============
+Modloader und Mod-Manager für TCG Card Shop Simulator (Windows, Steam).
+Inoffizielles Fan-Projekt, nicht von OPNeonGames.
+
+1. Diese ZIP in einen eigenen Ordner entpacken, nicht in den Spielordner.
+2. TheosModLoader.exe starten. Windows kann warnen, weil das Programm nicht
+   signiert ist: "Weitere Informationen", dann "Trotzdem ausführen".
+3. Spiel beenden und unter "Einstellungen" den Loader installieren.
+4. Mods als Datei wählen, ins Fenster ziehen oder ihren Nexus-Link einfügen.
+
+Den Ordner "payload" neben der EXE nicht löschen.
+Im Spiel öffnet F8 die Modliste.
+Entfernen: im Manager unter "Einstellungen". Mods und Spielstände bleiben.
+
+Unity Doorstop und BepInEx sind nicht enthalten. Der Manager lädt sie bei
+Bedarf von GitHub.
+
+Lizenz: MIT (LICENSE). Verwendete Bausteine: THIRD-PARTY-NOTICES.txt

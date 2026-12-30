@@ -1,0 +1,16 @@
+[
+  {
+    "id": "tiefseequalle",
+    "name": "Tiefseequalle",
+    "description": "Leuchtet im Dunkeln des Lagers.",
+    "artist": "ShopLoader",
+    "set": "Tetramon",
+    "rarity": "Rare",
+    "element": "Water",
+    "image": "images/tiefseequalle.png",
+    "stats": { "hp": 60, "strength": 8, "vitality": 20, "spirit": 22, "magic": 16, "speed": 12 },
+    "translations": {
+      "en": { "name": "Abyss Jelly", "description": "Glows in the dark of the storeroom." }
+    }
+  }
+]

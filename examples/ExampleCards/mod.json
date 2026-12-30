@@ -1,0 +1,9 @@
+{
+  "id": "examplecards",
+  "name": "Beispielkarten",
+  "version": "0.1.0",
+  "authors": ["Robs"],
+  "description": "Reiner Inhalts-Mod ohne Code: zwei eigene Tetramon-Karten aus JSON und PNG.",
+  "assembly": "",
+  "loaderVersion": "0.2.0"
+}

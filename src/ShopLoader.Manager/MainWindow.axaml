@@ -1,0 +1,349 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ShopLoader.Manager"
+        xmlns:core="using:ShopLoader.Manager.Core"
+        x:Class="ShopLoader.Manager.MainWindow"
+        x:DataType="local:MainViewModel"
+        Title="TheosModLoader"
+        Width="1040" Height="720" MinWidth="820" MinHeight="560"
+        Background="#161925"
+        DragDrop.AllowDrop="True">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <!-- Kopf: Titel, Status, Spielen -->
+    <Border Grid.Row="0" Background="#1E2230" Padding="20,14">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="TheosModLoader" FontSize="22" FontWeight="Bold" />
+          <TextBlock Text="Mods für TCG Card Shop Simulator" Classes="muted" FontSize="12" />
+        </StackPanel>
+        <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0">
+          <Border Classes="chip" Background="{Binding GameBrush}"><TextBlock Text="{Binding GameStatus}" FontSize="12" /></Border>
+          <Border Classes="chip" Background="{Binding LoaderBrush}"><TextBlock Text="{Binding LoaderStatus}" FontSize="12" /></Border>
+          <Border Classes="chip" Background="{Binding BepBrush}"><TextBlock Text="{Binding BepStatus}" FontSize="12" /></Border>
+          <Border Classes="chip" Background="{Binding NexusBrush}" IsVisible="{x:Static core:NexusAccess.Enabled}"><TextBlock Text="{Binding NexusStatus}" FontSize="12" /></Border>
+        </WrapPanel>
+        <Button Grid.Column="2" x:Name="PlayButton" Classes="accent" Content="Spielen" FontSize="15" Padding="22,8" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- Link-Leiste -->
+    <Border Grid.Row="1" Padding="20,14,20,6">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBox x:Name="LinkBox" Text="{Binding LinkText}"
+                   Watermark="{x:Static core:NexusAccess.LinkWatermark}" />
+          <Button Grid.Column="1" x:Name="InstallLinkButton" Classes="accent" Content="Installieren" Margin="8,0,0,0" IsEnabled="{Binding NotBusy}" />
+          <Button Grid.Column="2" x:Name="InstallFileButton" Content="Datei wählen ..." Margin="8,0,0,0" IsEnabled="{Binding NotBusy}" />
+        </Grid>
+        <TextBlock Classes="muted" FontSize="12"
+                   Text="{x:Static core:NexusAccess.LinkTip}" />
+      </StackPanel>
+    </Border>
+
+    <!-- Inhalt -->
+    <TabControl Grid.Row="2" Margin="12,0" SelectedIndex="{Binding SelectedTab}">
+      <TabItem Header="{Binding ModsHeader}">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" Margin="8,4">
+          <!-- Zeile 1: Aktionen -->
+          <WrapPanel Margin="0,0,0,6">
+            <Button x:Name="ToggleAllButton" Content="{Binding AllToggleText}" ToolTip.Tip="{Binding AllToggleTip}" IsEnabled="{Binding HasMods}" Margin="0,0,8,4" />
+            <Button x:Name="RescanButton" Content="Neu einlesen" Margin="0,0,8,4" ToolTip.Tip="Mods und Log neu einlesen (z. B. nach dem Spielen)" />
+            <Button x:Name="CheckUpdatesButton" Content="Nach Updates suchen" IsVisible="{x:Static core:NexusAccess.Enabled}" IsEnabled="{Binding NotBusy}" Margin="0,0,8,4" />
+            <Button x:Name="UpdateAllButton" Classes="accent" Content="{Binding UpdateAllText}" IsVisible="{Binding HasUpdates}" IsEnabled="{Binding NotBusy}" Margin="0,0,8,4" />
+            <Button x:Name="BisectButton" Content="Fehlersuche ..." IsEnabled="{Binding NoBisect}" Margin="0,0,8,4"
+                    ToolTip.Tip="Findet heraus, welche Mod ein Problem verursacht: schaltet nacheinander Hälften aus, du spielst kurz und sagst, ob es noch auftritt." />
+            <Button x:Name="OpenModsButton" Content="Mods-Ordner öffnen" Margin="0,0,8,4" />
+          </WrapPanel>
+          <!-- Zeile 2: Profile, Suche, Filter -->
+          <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <TextBlock Text="Profil:" VerticalAlignment="Center" Classes="muted" Margin="0,0,6,4" />
+            <ComboBox x:Name="ProfileBox" ItemsSource="{Binding Profiles}" SelectedIndex="{Binding ProfileIndex}" MinWidth="170" Margin="0,0,6,4"
+                      PlaceholderText="(kein Profil)" ToolTip.Tip="Gespeicherte Mod-Zusammenstellung. Das aktive Profil merkt sich jedes Ein- und Ausschalten." />
+            <Button x:Name="SaveProfileButton" Content="Neues Profil ..." Margin="0,0,6,4" ToolTip.Tip="Die jetzige Auswahl als neues Profil speichern" />
+            <Button x:Name="DeleteProfileButton" Content="Löschen" IsEnabled="{Binding HasActiveProfile}" Margin="0,0,18,4" />
+            <TextBox x:Name="SearchBox" Text="{Binding SearchText}" Watermark="Suchen ..." Width="190" Margin="0,0,6,4" />
+            <ComboBox x:Name="SortBox" SelectedIndex="{Binding SortIndex}" Margin="0,0,6,4" ToolTip.Tip="Sortierung">
+              <ComboBoxItem>Name</ComboBoxItem>
+              <ComboBoxItem>Neueste zuerst</ComboBoxItem>
+              <ComboBoxItem>Art</ComboBoxItem>
+              <ComboBoxItem>Status</ComboBoxItem>
+            </ComboBox>
+            <CheckBox IsChecked="{Binding OnlyProblems}" Content="Nur Probleme" Margin="0,0,6,4" />
+            <ComboBox x:Name="ModFilterBox" ItemsSource="{Binding ModFilters}" SelectedIndex="{Binding ModFilterIndex}"
+                      IsVisible="{Binding HasModFilters}" MinWidth="200" Margin="0,0,6,4" ToolTip.Tip="Nur Mods einer Kollektion anzeigen" />
+          </WrapPanel>
+          <!-- Diagnose -->
+          <Border Grid.Row="2" IsVisible="{Binding HasDiagSummary}" Background="#1E2230" BorderBrush="{Binding DiagBrush}" BorderThickness="3,0,0,0"
+                  CornerRadius="6" Padding="12,6" Margin="0,0,0,8">
+            <TextBlock Text="{Binding DiagSummary}" TextWrapping="Wrap" FontSize="12" />
+          </Border>
+          <!-- Fehlersuche -->
+          <Border Grid.Row="3" IsVisible="{Binding BisectActive}" Background="#22304A" BorderBrush="#2F6FD6" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding BisectTitle}" FontWeight="SemiBold" FontSize="15" />
+                <TextBlock Text="{Binding BisectText}" TextWrapping="Wrap" FontSize="12" />
+              </StackPanel>
+              <WrapPanel Grid.Column="1" VerticalAlignment="Center" MaxWidth="460" HorizontalAlignment="Right">
+                <Button x:Name="BisectPlayButton" Content="Spielen" Classes="accent" IsVisible="{Binding BisectAsking}" Margin="6,2" />
+                <Button x:Name="BisectStillButton" Content="Problem ist noch da" IsVisible="{Binding BisectAsking}" Margin="6,2" />
+                <Button x:Name="BisectGoneButton" Content="Problem ist weg" IsVisible="{Binding BisectAsking}" Margin="6,2" />
+                <Button x:Name="BisectDisableButton" Content="Diese Mod ausschalten" Classes="accent" IsVisible="{Binding BisectDone}" Margin="6,2" />
+                <Button x:Name="BisectStopButton" Content="Beenden" Margin="6,2" ToolTip.Tip="Fehlersuche beenden und alle Mods wieder so schalten wie vorher" />
+              </WrapPanel>
+            </Grid>
+          </Border>
+          <TextBlock Grid.Row="4" IsVisible="{Binding HasListNote}" Text="{Binding ListNote}" Classes="muted" FontSize="12" Margin="2,0,0,6" />
+          <TextBlock Grid.Row="5" IsVisible="{Binding NoMods}" Classes="muted" Margin="4,20"
+                     Text="Noch keine Mods installiert. Kopiere einen Nexus-Link oder ziehe eine Mod-Datei hierher." />
+          <ListBox Grid.Row="5" Classes="mods" ItemsSource="{Binding Mods}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:ModItem">
+                <Border Classes="card" Opacity="{Binding RowOpacity}">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                    <ToggleSwitch IsChecked="{Binding Enabled}" OnContent="" OffContent="" Click="OnToggleMod"
+                                  VerticalAlignment="Center" Margin="0,0,8,0" ToolTip.Tip="Mod ein- oder ausschalten" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="{Binding VersionText}" Classes="muted" VerticalAlignment="Bottom" />
+                        <Border CornerRadius="6" Padding="6,1" Background="{Binding KindBrush}" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding KindLabel}" FontSize="11" />
+                        </Border>
+                        <Border CornerRadius="6" Padding="6,1" Background="{Binding HealthBrush}" VerticalAlignment="Center"
+                                IsVisible="{Binding HasHealth}" ToolTip.Tip="{Binding HealthTip}">
+                          <TextBlock Text="{Binding HealthText}" FontSize="11" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding SourceText}" Classes="muted" FontSize="11" />
+                        <TextBlock Text="{Binding CollectionsText}" IsVisible="{Binding HasCollections}" FontSize="11"
+                                   Foreground="#7FB8FF" ToolTip.Tip="Diese Mod gehört zu dieser Nexus-Kollektion" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding ProblemText}" IsVisible="{Binding IsProblem}" Foreground="{Binding ProblemBrush}"
+                                 FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="accent" Content="{Binding UpdateText}" IsVisible="{Binding HasUpdate}"
+                            Click="OnUpdateMod" Margin="8,0" VerticalAlignment="Center" />
+                    <WrapPanel Grid.Column="3" VerticalAlignment="Center" MaxWidth="330" HorizontalAlignment="Right">
+                      <Button Content="Einstellungen" Click="OnModSettings" IsVisible="{Binding HasConfig}" Margin="3" />
+                      <Button Content="Nexus" Click="OnOpenNexus" IsVisible="{Binding HasNexus}" Margin="3" />
+                      <Button Content="{Binding RollbackText}" Click="OnRollbackMod" IsVisible="{Binding CanRollback}" ToolTip.Tip="{Binding RollbackTip}" Margin="3" />
+                      <Button Content="Ordner" Click="OnOpenModFolder" Margin="3" />
+                      <Button Content="Entfernen" Click="OnRemoveMod" Margin="3" />
+                    </WrapPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Kollektion" IsVisible="{Binding HasCollection}">
+        <Grid DataContext="{Binding Collection}" x:DataType="local:CollectionVM" RowDefinitions="Auto,Auto,*" Margin="8,4">
+          <Border Classes="section" Margin="0,0,0,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Header}" FontSize="17" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Summary}" Classes="muted" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding ProgressText}" FontWeight="SemiBold" Margin="0,4,0,0" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Gleichzeitig:" VerticalAlignment="Center" Classes="muted" />
+                <ComboBox x:Name="ParallelBox" SelectionChanged="OnParallelChanged" VerticalAlignment="Center"
+                          ToolTip.Tip="Wie viele Nexus-Seiten und Downloads gleichzeitig offen sein dürfen">
+                  <ComboBoxItem>1</ComboBoxItem><ComboBoxItem>2</ComboBoxItem><ComboBoxItem>3</ComboBoxItem>
+                  <ComboBoxItem>4</ComboBoxItem><ComboBoxItem>5</ComboBoxItem><ComboBoxItem>6</ComboBoxItem>
+                </ComboBox>
+                <Button Classes="accent" Content="Kollektion installieren" Click="OnInstallCollection" IsEnabled="{Binding NotRunning}" Padding="16,8" />
+                <Button Content="Auf Nexus" Click="OnOpenCollectionPage" />
+                <Button Content="Schließen" Click="OnCloseCollection" IsEnabled="{Binding NotRunning}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <TextBlock Grid.Row="1" Classes="muted" FontSize="12" Margin="2,0,0,8"
+                     Text="Pflicht-Mods sind angehakt, optionale kannst du dazu wählen. Mit kostenlosem Nexus-Konto öffnet der Manager mehrere Mods gleichzeitig auf Nexus (Anzahl oben einstellbar): dort jeweils &quot;Mod Manager Download&quot; oder &quot;Manual Download&quot; klicken, der Rest läuft von selbst. Installiert wird nacheinander, sobald ein Download fertig ist." />
+          <ListBox Grid.Row="2" Classes="mods" ItemsSource="{Binding Items}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:CollectionItemVM">
+                <Border Classes="card" Padding="12,8">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                    <CheckBox IsChecked="{Binding Include}" IsEnabled="{Binding CanEdit}" Click="OnCollectionIncludeChanged" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="4,0,0,0">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding OptionalText}" Classes="muted" FontSize="12" VerticalAlignment="Bottom" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsWaiting}" Margin="8,0" VerticalAlignment="Center">
+                      <Button Content="Seite erneut öffnen" Click="OnReopenWaiting" />
+                      <Button Content="Datei wählen ..." Click="OnPickWaiting" ToolTip.Tip="Falls der Download fertig ist, aber nicht erkannt wurde: Datei aus dem Downloads-Ordner wählen" />
+                      <Button Content="Überspringen" Click="OnSkipWaiting" />
+                    </StackPanel>
+                    <Border Grid.Column="3" CornerRadius="6" Padding="8,2" Background="{Binding StateBrush}" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding StateText}" FontSize="12" />
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Einstellungen">
+        <ScrollViewer>
+          <StackPanel Spacing="14" Margin="8,4,8,12">
+
+            <Border Classes="section">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="Spielordner" />
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBox Text="{Binding GamePath}" IsReadOnly="True" />
+                  <Button Grid.Column="1" x:Name="BrowseGameButton" Content="Ändern ..." Margin="8,0,0,0" />
+                  <Button Grid.Column="2" x:Name="LocateGameButton" Content="Automatisch suchen" Margin="8,0,0,0" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="section" IsVisible="{x:Static core:NexusAccess.Disabled}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="Nexus Mods" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Das direkte Installieren von Nexus-Links, Kollektionen und Nexus-Updates ist in dieser Version aus, bis Nexus Mods das Programm registriert hat. Mods lädst du solange auf der Website mit &quot;Manual Download&quot; und ziehst sie ins Fenster." />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="section" IsVisible="{x:Static core:NexusAccess.Enabled}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="Nexus Mods" />
+                <TextBlock Classes="muted"
+                           Text="Für Nexus-Links braucht der Manager deinen persönlichen API-Schlüssel. Du findest ihn auf Nexus unter Einstellungen > API Keys (ganz unten: Personal API Key). Er bleibt verschlüsselt auf diesem PC." />
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBox Text="{Binding ApiKeyInput}" PasswordChar="*" Watermark="API-Schlüssel einfügen" />
+                  <Button Grid.Column="1" x:Name="SaveKeyButton" Classes="accent" Content="Speichern und prüfen" Margin="8,0,0,0" />
+                  <Button Grid.Column="2" x:Name="GetKeyButton" Content="Schlüssel auf Nexus holen" Margin="8,0,0,0" />
+                </Grid>
+                <TextBlock Text="{Binding NexusDetail}" Classes="muted" />
+                <CheckBox x:Name="AutoInstallBox" IsChecked="{Binding AutoInstall}" Content="Kopierte Nexus-Links automatisch installieren" />
+                <CheckBox x:Name="WatchDownloadsBox" IsChecked="{Binding WatchDownloads}"
+                          Content="Downloads-Ordner beobachten (kostenloses Konto: Datei aus dem Browser automatisch übernehmen)" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                  <Button x:Name="RegisterNxmButton" Content="&quot;Mod Manager Download&quot; mit diesem Manager öffnen" />
+                  <Button x:Name="UnregisterNxmButton" Content="Verknüpfung zurückgeben" />
+                </StackPanel>
+                <TextBlock Text="{Binding NxmDetail}" Classes="muted" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="section">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="TheosModLoader" />
+                <TextBlock Text="{Binding LoaderDetail}" Classes="muted" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="InstallLoaderButton" Classes="accent" Content="Installieren / aktualisieren" IsEnabled="{Binding NotBusy}" />
+                  <Button x:Name="UninstallLoaderButton" Content="Entfernen" IsEnabled="{Binding NotBusy}" />
+                  <Button x:Name="OpenLogButton" Content="Log öffnen" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="section">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="BepInEx (für BepInEx-Mods)" />
+                <TextBlock Text="{Binding BepDetail}" Classes="muted" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <Button x:Name="InstallBepButton" Content="BepInEx installieren / aktualisieren" IsEnabled="{Binding NotBusy}" />
+                  <ToggleSwitch x:Name="BepToggle" IsChecked="{Binding BepEnabled}" IsEnabled="{Binding BepInstalled}"
+                                OnContent="BepInEx startet mit" OffContent="BepInEx ist aus" />
+                  <Button x:Name="OpenBepLogButton" Content="BepInEx-Log öffnen" IsEnabled="{Binding BepInstalled}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="section">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="Manager-Updates" />
+                <TextBlock Text="{Binding ManagerVersionText}" Classes="muted" />
+                <TextBlock Text="{Binding ManagerUpdateText}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="CheckManagerUpdateButton" Content="Jetzt suchen" IsEnabled="{Binding NotBusy}" />
+                  <Button x:Name="ApplyManagerUpdateButton" Classes="accent" Content="{Binding ManagerUpdateButton}" IsVisible="{Binding ManagerUpdateAvailable}" IsEnabled="{Binding NotBusy}" />
+                  <CheckBox IsChecked="{Binding AutoCheckManager}" Content="Einmal am Tag automatisch suchen" />
+                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Text="Quelle (GitHub):" Classes="muted" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBox Grid.Column="1" x:Name="UpdateRepoBox" Text="{Binding UpdateRepo}" Watermark="Besitzer/Repo" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Spielstände">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="8,4">
+          <WrapPanel Margin="0,0,0,8">
+            <Button x:Name="RefreshSavesButton" Content="Neu einlesen" Margin="0,0,8,4" />
+            <Button x:Name="OpenSaveDirButton" Content="Spielstand-Ordner öffnen" Margin="0,0,8,4" />
+            <Button x:Name="OpenBackupDirButton" Content="Sicherungs-Ordner öffnen" Margin="0,0,8,4" />
+          </WrapPanel>
+          <TextBlock Grid.Row="1" Text="{Binding SavesInfo}" Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="2,0,0,8" />
+          <TextBlock Grid.Row="2" IsVisible="{Binding NoSaves}" Classes="muted" Margin="4,20"
+                     Text="Noch keine Sicherungen. TheosModLoader sichert deine Spielstände bei jedem Spielstart automatisch." />
+          <ListBox Grid.Row="2" Classes="mods" ItemsSource="{Binding Saves}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:SaveBackupVM">
+                <Border Classes="card" Padding="12,8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Buttons}" VerticalAlignment="Center">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel MaxWidth="520" HorizontalAlignment="Right" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:SaveSlotVM">
+                          <Button Content="{Binding Label}" Click="OnRestoreSave" Margin="3"
+                                  ToolTip.Tip="Diesen Stand zurückholen. Der jetzige Stand wird vorher gesichert." />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+    </TabControl>
+
+    <!-- Aktivität -->
+    <Border Grid.Row="3" Background="#1E2230" Padding="20,10" Margin="0,8,0,0">
+      <Grid RowDefinitions="Auto,Auto,Auto">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="Aktivität" FontWeight="SemiBold" />
+          <TextBlock Grid.Column="1" Text="{Binding BusyText}" Classes="muted" Margin="12,0,0,0" />
+        </Grid>
+        <ProgressBar Grid.Row="1" Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding ProgressVisible}" Margin="0,6,0,0" />
+        <ScrollViewer Grid.Row="2" Height="84" Margin="0,6,0,0">
+          <ItemsControl ItemsSource="{Binding Activity}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" FontSize="12" Foreground="#C9D1E0" TextWrapping="Wrap" Margin="0,1" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
