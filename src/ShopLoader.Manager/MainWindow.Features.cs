@@ -442,7 +442,7 @@ namespace ShopLoader.Manager
 
         private async Task CheckManagerUpdate(bool verbose)
         {
-            if (NexusAccess.Enabled)
+            if (NexusAccess.TestBuild)
             {
                 // Sonst wuerde die Testfassung durch die oeffentliche ersetzt
                 _vm.ManagerUpdateText = "Das ist eine Testfassung mit Nexus-Zugang. Sie aktualisiert sich nicht selbst.";

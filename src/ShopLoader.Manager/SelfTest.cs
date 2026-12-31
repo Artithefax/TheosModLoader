@@ -13,9 +13,9 @@ namespace ShopLoader.Manager
         {
             try
             {
-                var s = new Settings { GamePath = "x", NexusApiKey = "abc" };
+                var s = new Settings { GamePath = "x" };
                 var back = JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(s));
-                Console.WriteLine($"json ok: {back.GamePath} key={back.NexusApiKey}");
+                Console.WriteLine($"json ok: {back.GamePath}");
                 Console.WriteLine("link ok: " + NexusLink.TryParse("nxm://tcgcardshopsimulator/mods/1/files/2?key=k&expires=3", out var l) + " " + l?.Key);
                 var files = JsonSerializer.Deserialize<NexusFileListProbe>("{\"files\":[{\"file_id\":5,\"category_name\":\"MAIN\",\"uploaded_timestamp\":9}]}");
                 Console.WriteLine("files ok: " + files.files.Length);

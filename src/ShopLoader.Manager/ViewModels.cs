@@ -172,10 +172,10 @@ namespace ShopLoader.Manager
         private bool _bepEnabled; public bool BepEnabled { get => _bepEnabled; set => Set(ref _bepEnabled, value); }
         private bool _bepInstalled; public bool BepInstalled { get => _bepInstalled; set => Set(ref _bepInstalled, value); }
         private string _nxmDetail; public string NxmDetail { get => _nxmDetail; set => Set(ref _nxmDetail, value); }
-        private string _nexusDetail = "Noch kein API-Schlüssel eingetragen."; public string NexusDetail { get => _nexusDetail; set => Set(ref _nexusDetail, value); }
+        private string _nexusDetail = "Nicht angemeldet."; public string NexusDetail { get => _nexusDetail; set => Set(ref _nexusDetail, value); }
 
         private string _linkText; public string LinkText { get => _linkText; set => Set(ref _linkText, value); }
-        private string _apiKeyInput; public string ApiKeyInput { get => _apiKeyInput; set => Set(ref _apiKeyInput, value); }
+        private bool _nexusSignedIn; public bool NexusSignedIn { get => _nexusSignedIn; set => Set(ref _nexusSignedIn, value); }
         private bool _autoInstall; public bool AutoInstall { get => _autoInstall; set => Set(ref _autoInstall, value); }
         private bool _watchDownloads; public bool WatchDownloads { get => _watchDownloads; set => Set(ref _watchDownloads, value); }
 

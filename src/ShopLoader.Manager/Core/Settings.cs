@@ -24,10 +24,14 @@ namespace ShopLoader.Manager.Core
 
         public string GamePath { get; set; }
 
-        /// <summary>Nexus-API-Schlüssel, unter Windows mit DPAPI an das Benutzerkonto gebunden verschlüsselt.</summary>
+        /// <summary>Anmeldung bei Nexus, unter Windows mit DPAPI an das Benutzerkonto gebunden verschlüsselt.</summary>
+        public string NexusSessionProtected { get; set; }
+
+        /// <summary>Persönlicher API-Schlüssel aus alten Testfassungen. Wird nicht mehr benutzt und beim Anmelden gelöscht.</summary>
         public string NexusKeyProtected { get; set; }
 
-        public bool AutoInstallCopiedLinks { get; set; } = true;
+        /// <summary>Kopierte Nexus-Links ohne weiteren Klick installieren. Nur wenn der Nutzer das selbst einschaltet.</summary>
+        public bool InstallCopiedLinks { get; set; }
         public bool WatchDownloads { get; set; } = true;
 
         /// <summary>Wie viele Nexus-Seiten (und damit Browser-Downloads) eine Kollektion gleichzeitig öffnet.</summary>
@@ -54,11 +58,18 @@ namespace ShopLoader.Manager.Core
         public bool AutoCheckManagerUpdates { get; set; } = true;
         public DateTime? LastManagerUpdateCheck { get; set; }
 
-        [JsonIgnore]
-        public string NexusApiKey
+        public NexusSession LoadNexusSession()
         {
-            get => NexusAccess.Enabled ? Unprotect(NexusKeyProtected) : null;
-            set => NexusKeyProtected = string.IsNullOrWhiteSpace(value) ? null : Protect(value.Trim());
+            string json = Unprotect(NexusSessionProtected);
+            if (json == null) return null;
+            try { return JsonSerializer.Deserialize<NexusSession>(json); }
+            catch (JsonException) { return null; }
+        }
+
+        public void SaveNexusSession(NexusSession session)
+        {
+            NexusSessionProtected = session == null ? null : Protect(JsonSerializer.Serialize(session));
+            if (session != null) NexusKeyProtected = null;
         }
 
         public static Settings Load()

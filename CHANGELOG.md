@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.0
+
+- Vorbereitet: Anmeldung bei Nexus Mods im Browser (OAuth 2 mit PKCE) statt persönlichem API-Schlüssel. In der öffentlichen Version bleibt der Nexus-Zugang aus, bis Nexus das Programm registriert hat.
+- Der Manager fragt Nexus nur noch auf einen Klick hin, nicht mehr beim Start.
+- Kopierte Nexus-Links landen im Eingabefeld. Ohne weiteren Klick installiert der Manager sie nur, wenn das in den Einstellungen eingeschaltet ist.
+
 ## 0.7.0
 
 - Tab „Spielstände“ ausgebaut: Tag, Level und Geld je Spielstand, „Jetzt sichern“ mit Namen, Umbenennen, Löschen, Importieren, Filter nach Spielstand.

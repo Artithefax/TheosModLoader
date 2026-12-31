@@ -64,11 +64,18 @@ query($slug: String, $domain: String) {
   }
 }";
 
-        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        private static readonly HttpClient Http = CreateHttp();
 
-        public static async Task<CollectionInfo> Get(string apiKey, string game, string slug, int? revision, CancellationToken ct = default)
+        private static HttpClient CreateHttp()
         {
-            if (string.IsNullOrWhiteSpace(apiKey)) throw new NexusException(HttpStatusCode.Unauthorized, "Kein Nexus-API-Schlüssel eingetragen (Einstellungen).");
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            NexusClient.AddAppHeaders(http.DefaultRequestHeaders);
+            return http;
+        }
+
+        public static async Task<CollectionInfo> Get(NexusAuth auth, string game, string slug, int? revision, CancellationToken ct = default)
+        {
+            if (!NexusAccess.Enabled || !auth.SignedIn) throw new NexusException(HttpStatusCode.Unauthorized, "Nicht bei Nexus angemeldet (Einstellungen > Nexus Mods).");
             object variables = revision.HasValue
                 ? new Dictionary<string, object> { ["slug"] = slug, ["domain"] = game, ["revision"] = revision.Value }
                 : new Dictionary<string, object> { ["slug"] = slug, ["domain"] = game };
@@ -78,14 +85,11 @@ query($slug: String, $domain: String) {
                 ["variables"] = variables,
             });
 
-            using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.nexusmods.com/v2/graphql")
+            HttpRequestMessage Create() => new HttpRequestMessage(HttpMethod.Post, "https://api.nexusmods.com/v2/graphql")
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
             };
-            req.Headers.Add("apikey", apiKey);
-            req.Headers.Add("Application-Name", NexusClient.AppName);
-            req.Headers.Add("Application-Version", typeof(NexusCollections).Assembly.GetName().Version?.ToString(3) ?? "0.1.0");
-            using var resp = await Http.SendAsync(req, ct).ConfigureAwait(false);
+            using var resp = await auth.Send(Http, Create, ct).ConfigureAwait(false);
             string text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode)
                 throw new NexusException(resp.StatusCode, $"Nexus antwortet bei der Kollektion mit {(int)resp.StatusCode}.");

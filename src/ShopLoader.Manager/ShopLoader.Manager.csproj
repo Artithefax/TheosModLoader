@@ -15,7 +15,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Nur zum Testen und fuer die Registrierung bei Nexus, siehe Core/NexusAccess.cs -->
-    <DefineConstants Condition="'$(NexusTestBuild)' == 'true'">$(DefineConstants);NEXUS_PERSONAL_KEY</DefineConstants>
+    <DefineConstants Condition="'$(NexusTestBuild)' == 'true'">$(DefineConstants);NEXUS_TEST_BUILD</DefineConstants>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- Veroeffentlicht wird gekuerzt (Trimming), Reflection fuer System.Text.Json bleibt aber an -->
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>

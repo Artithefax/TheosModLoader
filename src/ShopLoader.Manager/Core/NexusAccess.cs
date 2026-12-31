@@ -1,17 +1,22 @@
 namespace ShopLoader.Manager.Core
 {
     /// <summary>
-    /// Zugriff auf die Nexus-API. Nexus erlaubt persönliche API-Schlüssel nur zum Testen und für den Eigengebrauch,
-    /// öffentliche Programme müssen registriert sein. Deshalb ist der Zugriff in der öffentlichen Fassung aus.
-    /// Testfassung: dotnet publish ... -p:NexusTestBuild=true (nicht weitergeben).
+    /// Zugriff auf die Nexus-API. Öffentliche Programme müssen bei Nexus registriert sein, die Anmeldung läuft über
+    /// OAuth 2 mit PKCE (<see cref="NexusAuth"/>). Bis Nexus die Kennung freischaltet, ist der Zugriff in der
+    /// öffentlichen Fassung aus. Danach: ClientId eintragen und Enabled auf true setzen.
+    /// Testfassung für die Prüfung durch Nexus: dotnet publish ... -p:NexusTestBuild=true.
     /// </summary>
     public static class NexusAccess
     {
-#if NEXUS_PERSONAL_KEY
-        public static readonly bool Enabled = true;
+        /// <summary>Öffentliche Kennung, kein Geheimnis. Vorschlag an Nexus, noch nicht freigeschaltet.</summary>
+        public const string ClientId = "theosmodloader";
+
+#if NEXUS_TEST_BUILD
+        public static readonly bool TestBuild = true;
 #else
-        public static readonly bool Enabled = false;
+        public static readonly bool TestBuild = false;
 #endif
+        public static readonly bool Enabled = TestBuild;
         public static bool Disabled => !Enabled;
 
         public static string LinkWatermark => Enabled
@@ -19,7 +24,7 @@ namespace ShopLoader.Manager.Core
             : "Nexus-Link oder Pfad einer Mod-Datei hier einfügen";
 
         public static string LinkTip => Enabled
-            ? "Tipp: Kopiere auf Nexus einfach den Link einer Mod oder Kollektion (Strg+C). Der Manager erkennt ihn und installiert automatisch. ZIP, 7z, RAR oder DLL kannst du auch ins Fenster ziehen."
+            ? "Tipp: Kopiere auf Nexus den Link einer Mod oder Kollektion (Strg+C). Füge ihn hier ein und klick auf Installieren. ZIP, 7z, RAR oder DLL kannst du auch ins Fenster ziehen."
             : "Tipp: Lade Mods auf Nexus mit \"Manual Download\" herunter und zieh die Datei (ZIP, 7z, RAR oder DLL) ins Fenster.";
     }
 }

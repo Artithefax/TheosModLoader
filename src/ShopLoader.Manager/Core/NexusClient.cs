@@ -12,13 +12,6 @@ using System.Threading.Tasks;
 
 namespace ShopLoader.Manager.Core
 {
-    public sealed class NexusUser
-    {
-        [JsonPropertyName("name")] public string Name { get; set; }
-        [JsonPropertyName("is_premium")] public bool IsPremium { get; set; }
-        [JsonPropertyName("is_supporter")] public bool IsSupporter { get; set; }
-    }
-
     public sealed class NexusMod
     {
         [JsonPropertyName("mod_id")] public int ModId { get; set; }
@@ -62,42 +55,46 @@ namespace ShopLoader.Manager.Core
 
     /// <summary>
     /// Zugriff auf die Nexus-Mods-API (v1). Regeln von Nexus: Header Application-Name/-Version,
-    /// Aufrufe nur auf Nutzeraktion, Schlüssel bleibt auf dem Rechner.
+    /// Aufrufe nur auf Nutzeraktion, die Anmeldung bleibt auf dem Rechner.
     /// </summary>
     public sealed class NexusClient
     {
         public const string AppName = "TheosModLoader";
         private static readonly HttpClient Http = CreateHttp();
-        private readonly string _apiKey;
+        private readonly NexusAuth _auth;
 
-        public NexusClient(string apiKey) { _apiKey = NexusAccess.Enabled ? apiKey : null; }
+        public NexusClient(NexusAuth auth) { _auth = auth; }
 
-        public bool HasKey => !string.IsNullOrWhiteSpace(_apiKey);
+        public bool SignedIn => NexusAccess.Enabled && _auth?.SignedIn == true;
 
         private static HttpClient CreateHttp()
         {
             var http = new HttpClient { BaseAddress = new Uri("https://api.nexusmods.com/"), Timeout = TimeSpan.FromSeconds(30) };
-            string version = typeof(NexusClient).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
-            http.DefaultRequestHeaders.Add("Application-Name", AppName);
-            http.DefaultRequestHeaders.Add("Application-Version", version);
-            http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TheosModLoader", version));
-            http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            AddAppHeaders(http.DefaultRequestHeaders);
             return http;
+        }
+
+        /// <summary>Kennzeichnung des Programms, die Nexus bei jeder Anfrage verlangt.</summary>
+        public static void AddAppHeaders(HttpRequestHeaders headers)
+        {
+            string version = typeof(NexusClient).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
+            headers.Add("Application-Name", AppName);
+            headers.Add("Application-Version", version);
+            headers.UserAgent.Add(new ProductInfoHeaderValue(AppName, version));
+            headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
 
         private async Task<T> Get<T>(string path, CancellationToken ct)
         {
-            if (!HasKey) throw new NexusException(HttpStatusCode.Unauthorized, "Kein Nexus-API-Schlüssel eingetragen (Einstellungen).");
-            using var req = new HttpRequestMessage(HttpMethod.Get, path);
-            req.Headers.Add("apikey", _apiKey);
-            using var resp = await Http.SendAsync(req, ct).ConfigureAwait(false);
+            if (!SignedIn) throw new NexusException(HttpStatusCode.Unauthorized, "Nicht bei Nexus angemeldet (Einstellungen > Nexus Mods).");
+            using var resp = await _auth.Send(Http, () => new HttpRequestMessage(HttpMethod.Get, path), ct).ConfigureAwait(false);
             string body = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode)
             {
                 string msg = TryMessage(body) ?? resp.ReasonPhrase;
                 throw new NexusException(resp.StatusCode, resp.StatusCode switch
                 {
-                    HttpStatusCode.Unauthorized => "Nexus lehnt den API-Schlüssel ab. Bitte in den Einstellungen prüfen.",
+                    HttpStatusCode.Unauthorized => "Nexus lehnt die Anmeldung ab. Bitte in den Einstellungen neu anmelden.",
                     HttpStatusCode.TooManyRequests => "Nexus-Anfragegrenze erreicht. Bitte später erneut versuchen.",
                     HttpStatusCode.NotFound => "Bei Nexus nicht gefunden (Mod gelöscht oder versteckt?).",
                     _ => $"Nexus antwortet mit {(int)resp.StatusCode}: {msg}",
@@ -118,8 +115,6 @@ namespace ShopLoader.Manager.Core
             }
             return null;
         }
-
-        public Task<NexusUser> Validate(CancellationToken ct = default) => Get<NexusUser>("v1/users/validate.json", ct);
 
         public Task<NexusMod> GetMod(string game, int modId, CancellationToken ct = default) =>
             Get<NexusMod>($"v1/games/{game}/mods/{modId}.json", ct);
@@ -152,7 +147,7 @@ namespace ShopLoader.Manager.Core
             return best.Uri;
         }
 
-        /// <summary>Datei herunterladen (Download-Server, ohne API-Schlüssel).</summary>
+        /// <summary>Datei herunterladen (Download-Server, ohne Anmeldedaten).</summary>
         public static async Task Download(string url, string target, IProgress<double> progress, CancellationToken ct = default)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target));

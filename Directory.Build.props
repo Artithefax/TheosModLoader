@@ -18,7 +18,7 @@
     <DebugType>portable</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <Authors>Robs</Authors>
     <Product>TheosModLoader</Product>
   </PropertyGroup>

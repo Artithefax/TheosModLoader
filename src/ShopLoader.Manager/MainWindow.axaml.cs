@@ -37,14 +37,19 @@ namespace ShopLoader.Manager
             InitializeComponent();
             DataContext = _vm;
 
-            _vm.AutoInstall = _settings.AutoInstallCopiedLinks;
+            _vm.AutoInstall = _settings.InstallCopiedLinks;
             _vm.WatchDownloads = _settings.WatchDownloads;
-            _vm.ApiKeyInput = _settings.NexusApiKey;
+            _nexusAuth = new NexusAuth(_settings.LoadNexusSession(), s => Dispatcher.UIThread.Post(() =>
+            {
+                _settings.SaveNexusSession(s);
+                _settings.Save();
+                UpdateNexusChip();
+            }));
             _vm.PropertyChanged += (_, e) =>
             {
                 if (_loading) return;
                 if (e.PropertyName == nameof(MainViewModel.ModFilterIndex) && !_buildingFilters) ApplyModFilter();
-                if (e.PropertyName == nameof(MainViewModel.AutoInstall)) { _settings.AutoInstallCopiedLinks = _vm.AutoInstall; _settings.Save(); }
+                if (e.PropertyName == nameof(MainViewModel.AutoInstall)) { _settings.InstallCopiedLinks = _vm.AutoInstall; _settings.Save(); }
                 if (e.PropertyName == nameof(MainViewModel.WatchDownloads)) { _settings.WatchDownloads = _vm.WatchDownloads; _settings.Save(); }
             };
 
@@ -58,8 +63,8 @@ namespace ShopLoader.Manager
             OpenModsButton.Click += (_, _) => OpenPath(Path.Combine(_vm.GamePath ?? "", "Mods"));
             BrowseGameButton.Click += async (_, _) => await BrowseGame();
             LocateGameButton.Click += (_, _) => LocateGame(true);
-            SaveKeyButton.Click += async (_, _) => await SaveKey();
-            GetKeyButton.Click += (_, _) => OpenUrl("https://www.nexusmods.com/users/myaccount?tab=api");
+            NexusSignInButton.Click += async (_, _) => await NexusSignIn();
+            NexusSignOutButton.Click += (_, _) => { _nexusAuth.SignOut(); Log("Nexus: abgemeldet. Den Zugriff ganz entziehen kannst du in deinem Nexus-Konto."); };
             RegisterNxmButton.Click += (_, _) => RegisterNxm();
             UnregisterNxmButton.Click += (_, _) => UnregisterNxm();
             InstallLoaderButton.Click += async (_, _) => await Run("TheosModLoader wird installiert", (log, ct) => new LoaderSetup(_vm.GamePath).InstallShopLoader(log, ct));
@@ -117,8 +122,8 @@ namespace ShopLoader.Manager
                 catch { /* dann eben per Knopf */ }
             }
 
-            if (!string.IsNullOrEmpty(_settings.NexusApiKey)) _ = ValidateKey(false);
-            else UpdateNexusChip(null, null);
+            // Nur die gespeicherten Angaben zeigen: ohne Klick geht keine Anfrage an Nexus
+            UpdateNexusChip();
 
             _clipTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
             _clipTimer.Tick += async (_, _) => await PollClipboard();
@@ -391,10 +396,10 @@ namespace ShopLoader.Manager
                 return;
             }
 
-            var nexus = new NexusClient(_settings.NexusApiKey);
-            if (!nexus.HasKey)
+            var nexus = new NexusClient(_nexusAuth);
+            if (!nexus.SignedIn)
             {
-                Log("Für Nexus-Links fehlt noch der API-Schlüssel. Bitte unter Einstellungen > Nexus Mods eintragen.");
+                Log("Für Nexus-Links musst du angemeldet sein. Bitte unter Einstellungen > Nexus Mods anmelden.");
                 _vm.SelectedTab = SettingsTab;
                 return;
             }
@@ -533,6 +538,8 @@ namespace ShopLoader.Manager
             if (!string.IsNullOrEmpty(text)) await InstallFromText(text, false);
         }
 
+        private readonly NexusAuth _nexusAuth;
+
         private async Task PollClipboard()
         {
             try
@@ -549,8 +556,9 @@ namespace ShopLoader.Manager
                 }
                 if (text == _lastClip) return;
                 _lastClip = text;
-                if (!_vm.AutoInstall || !NexusLink.TryParse(text, out var link) || link.Game != Game.NexusDomain) return;
+                if (!NexusLink.TryParse(text, out var link) || link.Game != Game.NexusDomain) return;
                 _vm.LinkText = link.Raw;
+                if (!_vm.AutoInstall) return; // Der Link steht bereit, installiert wird erst per Klick
                 Log("Nexus-Link aus der Zwischenablage erkannt: " + link.PageUrl);
                 await InstallFromLink(link);
             }
@@ -562,10 +570,10 @@ namespace ShopLoader.Manager
 
         private async Task CheckUpdates()
         {
-            var nexus = new NexusClient(_settings.NexusApiKey);
+            var nexus = new NexusClient(_nexusAuth);
             var withGitHub = _allMods.Where(m => m.Meta?.GitHubRepo != null).ToList();
             var withNexus = NexusAccess.Enabled ? _allMods.Where(m => m.Meta?.NexusModId != null && m.Meta.GitHubRepo == null).Select(m => new ModItem(m)).ToList() : new List<ModItem>();
-            if (withNexus.Count > 0 && !nexus.HasKey) { Log("Für die Update-Prüfung bei Nexus fehlt der API-Schlüssel."); withNexus.Clear(); }
+            if (withNexus.Count > 0 && !nexus.SignedIn) { Log("Für die Update-Prüfung bei Nexus musst du angemeldet sein (Einstellungen > Nexus Mods)."); withNexus.Clear(); }
             if (withNexus.Count + withGitHub.Count == 0)
             {
                 Log(NexusAccess.Enabled ? "Keine Mods, die sich prüfen lassen." : "Keine Mods aus GitHub-Releases installiert. Nexus-Mods lassen sich in dieser Version nicht prüfen.");
@@ -717,51 +725,50 @@ namespace ShopLoader.Manager
 
         // ------------------------------------------------------------------ Einstellungen
 
-        private async Task SaveKey()
-        {
-            _settings.NexusApiKey = _vm.ApiKeyInput;
-            _settings.Save();
-            await ValidateKey(true);
-        }
+        private bool _nexusSigningIn;
 
-        private async Task ValidateKey(bool verbose)
+        private async Task NexusSignIn()
         {
-            if (string.IsNullOrEmpty(_settings.NexusApiKey)) { UpdateNexusChip(null, null); return; }
+            if (_nexusSigningIn) return;
+            _nexusSigningIn = true;
+            NexusSignInButton.IsEnabled = false;
+            Log("Nexus: Bitte im Browser anmelden und den Zugriff erlauben ...");
             try
             {
-                var user = await new NexusClient(_settings.NexusApiKey).Validate();
-                UpdateNexusChip(user, null);
-                if (verbose) Log($"Nexus: angemeldet als {user.Name}" + (user.IsPremium ? " (Premium)." : " (kostenloses Konto)."));
+                await _nexusAuth.SignIn(OpenUrl);
+                var s = _nexusAuth.Session;
+                BringToFront();
+                Log($"Nexus: angemeldet als {s?.UserName}" + (s?.IsPremium == true ? " (Premium)." : " (kostenloses Konto)."));
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is NexusException || ex is System.Net.Http.HttpRequestException || ex is OperationCanceledException || ex is System.Net.Sockets.SocketException)
             {
-                UpdateNexusChip(null, ex.Message);
-                if (verbose) Log("Nexus: " + ex.Message);
+                Log("Nexus: " + ex.Message);
+            }
+            finally
+            {
+                _nexusSigningIn = false;
+                NexusSignInButton.IsEnabled = true;
             }
         }
 
-        private void UpdateNexusChip(NexusUser user, string error)
+        private void UpdateNexusChip()
         {
-            if (user != null)
+            var s = _nexusAuth.Session;
+            _vm.NexusSignedIn = s != null;
+            if (s != null)
             {
-                _vm.NexusStatus = "Nexus: " + user.Name + (user.IsPremium ? " (Premium)" : "");
+                _vm.NexusStatus = "Nexus: " + s.UserName + (s.IsPremium ? " (Premium)" : "");
                 _vm.NexusBrush = Brushes2.Ok;
-                _vm.NexusDetail = user.IsPremium
-                    ? $"Angemeldet als {user.Name} mit Premium: Links werden direkt heruntergeladen und installiert."
-                    : $"Angemeldet als {user.Name} (kostenlos). Nexus erlaubt Downloads für kostenlose Konten nur über die Website: " +
+                _vm.NexusDetail = s.IsPremium
+                    ? $"Angemeldet als {s.UserName} mit Premium: Links werden direkt heruntergeladen und installiert."
+                    : $"Angemeldet als {s.UserName} (kostenlos). Nexus erlaubt Downloads für kostenlose Konten nur über die Website: " +
                       "Der Manager öffnet die Dateiseite, du klickst auf \"Mod Manager Download\" oder \"Manual Download\", den Rest erledigt der Manager.";
-            }
-            else if (error != null)
-            {
-                _vm.NexusStatus = "Nexus: Fehler";
-                _vm.NexusBrush = Brushes2.Bad;
-                _vm.NexusDetail = error;
             }
             else
             {
-                _vm.NexusStatus = "Nexus: kein Schlüssel";
+                _vm.NexusStatus = "Nexus: nicht angemeldet";
                 _vm.NexusBrush = Brushes2.Off;
-                _vm.NexusDetail = "Noch kein API-Schlüssel eingetragen.";
+                _vm.NexusDetail = "Nicht angemeldet.";
             }
         }
 

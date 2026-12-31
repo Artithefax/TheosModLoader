@@ -263,14 +263,13 @@
               <StackPanel Spacing="8">
                 <TextBlock Classes="h2" Text="Nexus Mods" />
                 <TextBlock Classes="muted"
-                           Text="Für Nexus-Links braucht der Manager deinen persönlichen API-Schlüssel. Du findest ihn auf Nexus unter Einstellungen > API Keys (ganz unten: Personal API Key). Er bleibt verschlüsselt auf diesem PC." />
-                <Grid ColumnDefinitions="*,Auto,Auto">
-                  <TextBox Text="{Binding ApiKeyInput}" PasswordChar="*" Watermark="API-Schlüssel einfügen" />
-                  <Button Grid.Column="1" x:Name="SaveKeyButton" Classes="accent" Content="Speichern und prüfen" Margin="8,0,0,0" />
-                  <Button Grid.Column="2" x:Name="GetKeyButton" Content="Schlüssel auf Nexus holen" Margin="8,0,0,0" />
-                </Grid>
+                           Text="Für Nexus-Links meldest du dich einmal bei Nexus Mods an. Das passiert in deinem Browser auf nexusmods.com, der Manager sieht dein Passwort nicht. Die Anmeldung bleibt verschlüsselt auf diesem PC. Entziehen kannst du den Zugriff jederzeit in deinem Nexus-Konto." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button x:Name="NexusSignInButton" Classes="accent" Content="Bei Nexus anmelden" IsVisible="{Binding !NexusSignedIn}" />
+                  <Button x:Name="NexusSignOutButton" Content="Abmelden" IsVisible="{Binding NexusSignedIn}" />
+                </StackPanel>
                 <TextBlock Text="{Binding NexusDetail}" Classes="muted" />
-                <CheckBox x:Name="AutoInstallBox" IsChecked="{Binding AutoInstall}" Content="Kopierte Nexus-Links automatisch installieren" />
+                <CheckBox x:Name="AutoInstallBox" IsChecked="{Binding AutoInstall}" Content="Kopierte Nexus-Links ohne weiteren Klick installieren" />
                 <CheckBox x:Name="WatchDownloadsBox" IsChecked="{Binding WatchDownloads}"
                           Content="Downloads-Ordner beobachten (kostenloses Konto: Datei aus dem Browser automatisch übernehmen)" />
                 <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">

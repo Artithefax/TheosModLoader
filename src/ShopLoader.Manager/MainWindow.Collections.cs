@@ -22,7 +22,7 @@ namespace ShopLoader.Manager
             await Run("Kollektion wird geladen", async (log, ct) =>
             {
                 log.Report($"Lade Kollektion {link.CollectionSlug} ...");
-                var info = await NexusCollections.Get(_settings.NexusApiKey, link.Game, link.CollectionSlug, link.CollectionRevision, ct);
+                var info = await NexusCollections.Get(_nexusAuth, link.Game, link.CollectionSlug, link.CollectionRevision, ct);
                 var lib = new ModLibrary(_vm.GamePath);
                 var installed = lib.Scan();
                 int tagged = 0;
@@ -186,7 +186,7 @@ namespace ShopLoader.Manager
         {
             var c = _vm.Collection;
             if (c == null || c.Running) return;
-            var nexus = new NexusClient(_settings.NexusApiKey);
+            var nexus = new NexusClient(_nexusAuth);
             c.Running = true;
             try
             {

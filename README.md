@@ -35,6 +35,7 @@ Entfernen geht unter „Einstellungen“, Mods und Spielstände bleiben erhalten
 
 **Nexus Mods:** Direktes Installieren von Nexus-Links, Kollektionen und Nexus-Updates ist in der öffentlichen Version aus,
 bis Nexus Mods das Programm registriert hat. Mods lassen sich solange auf der Website herunterladen und ins Fenster ziehen.
+Die Anmeldung läuft dann im Browser über OAuth 2 mit PKCE (`src/ShopLoader.Manager/Core/NexusAuth.cs`), prüfbar mit `--test-auth`.
 
 ## Selbst bauen
 
